@@ -881,6 +881,15 @@ namespace AssetStudioCLI
             var exportedCount = 0;
             var k = 0;
 
+            // --fbx-animation all: bind every loaded AnimationClip to each exported model
+            // (same as the GUI's "export selected objects + selected animation clips").
+            List<AssetItem> animationList = null;
+            if (CLIOptions.o_fbxAnimMode.Value == AnimationExportMode.All)
+            {
+                animationList = parsedAssetsList.Where(x => x.Type == ClassIDType.AnimationClip).ToList();
+                Logger.Info($"Found {animationList.Count} AnimationClip asset(s) to bind to each exported object.");
+            }
+
             Logger.Info("Searching for objects to export..");
             Progress.Reset();
             var count = gameObjectTree.Sum(x => x.nodes.Count);
@@ -948,7 +957,7 @@ namespace AssetStudioCLI
                     Progress.Report(k, exportableCount);
                     try
                     {
-                        Exporter.ExportGameObject(gameObject, targetPath);
+                        Exporter.ExportGameObject(gameObject, targetPath, animationList);
                         Logger.Debug($"{gameObject.type} \"{filename}\" saved to \"{targetPath}\"");
                         exportedCount++;
                     }
