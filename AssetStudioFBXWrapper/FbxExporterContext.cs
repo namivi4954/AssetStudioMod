@@ -256,6 +256,22 @@ namespace AssetStudio.FbxInterop
                     AsFbxMeshCreateElementNormal(mesh);
                 }
 
+                // Create tangent/color/material elements BEFORE the UV elements.
+                // With ExportAllUvsAsDiffuseMaps several UV sets share the Diffuse type, so the FBX SDK
+                // puts each extra one on a new layer. Creating material/color elements after that was
+                // observed to leave the per-polygon material indices missing in the exported FBX.
+                if (importedMesh.hasTangent)
+                {
+                    AsFbxMeshCreateElementTangent(mesh);
+                }
+
+                if (importedMesh.hasColor)
+                {
+                    AsFbxMeshCreateElementVertexColor(mesh);
+                }
+
+                AsFbxMeshCreateElementMaterial(mesh);
+
                 for (var i = 0; i < importedMesh.hasUV.Length; i++)
                 {
                     if (!importedMesh.hasUV[i])
@@ -270,18 +286,6 @@ namespace AssetStudio.FbxInterop
                         AsFbxMeshCreateUVMap(mesh, i, fbxSettings.UvBindings[i] - 1);
                     }
                 }
-
-                if (importedMesh.hasTangent)
-                {
-                    AsFbxMeshCreateElementTangent(mesh);
-                }
-
-                if (importedMesh.hasColor)
-                {
-                    AsFbxMeshCreateElementVertexColor(mesh);
-                }
-
-                AsFbxMeshCreateElementMaterial(mesh);
 
                 foreach (var meshObj in importedMesh.SubmeshList)
                 {
